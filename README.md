@@ -1,76 +1,82 @@
-Aperçu du projet
+# Reconnaissance de signes ASL
 
-Le projet se compose de quatre étapes principales :
+Ce projet est un prototype Python qui reconnaît, à partir d'une webcam, des configurations statiques de la main correspondant aux chiffres **0 à 9** et aux lettres **A à Z** de l'alphabet ASL (American Sign Language).
 
-Collecte des images :
+MediaPipe extrait les points de repère de la main, puis un classificateur Random Forest prédit le signe. Il s'agit d'une reconnaissance de signes isolés : le projet ne traduit pas des phrases et ne reconnaît pas les signes qui dépendent du mouvement ou du contexte.
 
-Capturer des images via webcam, classées par signe (A-Z et 0-9).
+## Fonctionnement
 
-Création du dataset :
+1. **Collecte des images** — capture des images de la main pour chacune des 36 classes.
+2. **Préparation des données** — détection des repères de la main et extraction de leurs coordonnées avec MediaPipe.
+3. **Entraînement** — création d'un jeu de données et entraînement du Random Forest.
+4. **Prédiction en direct** — détection d'une main dans le flux webcam et affichage du signe prédit.
 
-Détection des landmarks de la main avec MediaPipe Hands.
+## Structure du dépôt
 
-Extraction des coordonnées (x, y) → vecteurs de features pour chaque image.
+```text
+Sign-Language-And-Gesture-Detector-main/
+├── collect_imgs.py             # collecte des images avec la webcam
+├── create_dataset.py           # extraction des repères et création du dataset
+├── train_classifier.py         # entraînement et sauvegarde du modèle
+├── inference_classifier.py     # reconnaissance en temps réel
+├── requirements.txt            # dépendances Python
+├── data.pickle                 # dataset sérialisé fourni
+└── model.p                      # modèle entraîné fourni
+```
 
-Entraînement du modèle :
+Les scripts et les fichiers du projet sont dans le sous-dossier `Sign-Language-And-Gesture-Detector-main`.
 
-Un Random Forest Classifier est entraîné sur les vecteurs de landmarks.
+## Prérequis
 
-Le modèle apprend à associer chaque configuration de main à un signe ASL.
+- Python 3.10 recommandé
+- Une webcam
+- Un environnement graphique pour afficher la fenêtre OpenCV
 
-Reconnaissance en temps réel :
+## Installation
 
-La webcam capture la vidéo, MediaPipe détecte les landmarks, et le modèle prédit le signe en temps réel.
+Depuis la racine du dépôt, créez un environnement virtuel et installez les dépendances :
 
-Les prédictions sont affichées avec une bounding box autour de la main.
+```bash
+python -m venv .venv
+```
 
-Description de model.p
+Activez-le, puis installez les paquets :
 
-model.p est le fichier sauvegardé du modèle Random Forest.
+```bash
+# macOS / Linux
+source .venv/bin/activate
 
-Il contient :
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+```
 
-L’objet RandomForestClassifier entraîné sur les landmarks extraits.
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r Sign-Language-And-Gesture-Detector-main/requirements.txt
+```
 
-Les informations nécessaires pour effectuer la prédiction sur de nouvelles images en temps réel.
+## Utilisation
 
-Format : Pickle (.p) → permet de charger le modèle directement sans réentraîner à chaque fois.
+Avant le premier lancement, adaptez les chemins absolus définis dans les scripts à votre ordinateur :
 
-Côté code :
+- `collect_imgs.py` et `create_dataset.py` : `DATA_DIR`
+- `train_classifier.py` : chemin de `data.pickle`
+- `inference_classifier.py` : `model_path`
 
-import pickle
+Les chemins présents dans le code pointent actuellement vers des emplacements propres à l'ordinateur de développement. Exécutez ensuite les commandes depuis le dossier du projet :
 
-# Charger le modèle entraîné
-with open('model.p', 'rb') as f:
-    model_dict = pickle.load(f)
-model = model_dict['model']
+```bash
+cd Sign-Language-And-Gesture-Detector-main
+python collect_imgs.py
+python create_dataset.py
+python train_classifier.py
+python inference_classifier.py
+```
 
-# Utilisation pour prédiction
-prediction = model.predict(nouveaux_landmarks)
+La collecte crée 100 images par classe. Pour chaque classe, appuyez sur **Q** lorsque la fenêtre de capture vous invite à commencer. Une fois la reconnaissance en direct ouverte, appuyez sur **Q** pour quitter.
 
+Les fichiers `data.pickle` et `model.p` fournis permettent de démarrer avec les données et le modèle déjà présents. Si vous recréez le dataset ou réentraînez le modèle, vérifiez que les chemins de sortie et d'entrée des scripts correspondent entre eux.
 
-En résumé, model.p est le cœur du système de reconnaissance : il contient le Random Forest déjà entraîné, prêt à prédire les signes ASL en temps réel.
+## Dépendances
 
-Utilisation
-
-Collecte des images → collect_images.py
-
-Création du dataset → create_dataset.py
-
-Entraînement du modèle → train_classifier.py
-
-Reconnaissance en temps réel → inference_classifier.py
-
-Environnement et requirements
-
-Python 3.x
-
-OpenCV
-
-MediaPipe
-
-scikit-learn
-
-NumPy & Pickle
-
-Développement testé localement, Jupyter Notebook utilisé pour expérimenter et charger certains modèles.
+Les versions utilisées sont listées dans [`requirements.txt`](Sign-Language-And-Gesture-Detector-main/requirements.txt) : OpenCV, MediaPipe, scikit-learn et NumPy.
